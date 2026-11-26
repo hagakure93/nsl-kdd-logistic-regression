@@ -8,8 +8,8 @@ El modelo se entrena con 75.583 conexiones.
 
 | Notebook | Conjunto | Conexiones | Precisión | Recall | F1 |
 |---|---|---|---|---|---|
-| [05_evals.ipynb](05_evals.ipynb) | Validación | 25.195 | 97,8 % | 96,5 % | 97,2 % |
-| [05_evals.ipynb](05_evals.ipynb) | Test | 25.195 | – | – | 96,9 % |
+| [deteccion_intrusiones.ipynb](deteccion_intrusiones.ipynb) | Validación | 25.195 | 97,8 % | 96,5 % | 97,2 % |
+| [deteccion_intrusiones.ipynb](deteccion_intrusiones.ipynb) | Test | 25.195 | – | – | 96,9 % |
 
 Las métricas toman `anomaly` como clase positiva, es decir, miden lo bien que el modelo detecta las intrusiones:
 
