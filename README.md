@@ -9,7 +9,7 @@ The model is trained on 75,583 connections.
 | Notebook | Set | Connections | Precision | Recall | F1 |
 |---|---|---|---|---|---|
 | [intrusion_detection.ipynb](intrusion_detection.ipynb) | Validation | 25,195 | 97.8 % | 96.5 % | 97.2 % |
-| [intrusion_detection.ipynb](intrusion_detection.ipynb) | Test | 25,195 | – | – | 96.9 % |
+| [intrusion_detection.ipynb](intrusion_detection.ipynb) | Test | 25,195 | 97.6 % | 96.3 % | 96.9 % |
 
 The metrics use `anomaly` as the positive class, so they measure how well the model detects intrusions:
 
@@ -17,7 +17,7 @@ The metrics use `anomaly` as the positive class, so they measure how well the mo
 - **Recall:** of the truly anomalous connections, the percentage the model detects. Low recall means attacks slip through.
 - **F1:** harmonic mean of precision and recall. It sums up both in a single number.
 
-On the validation set, the model detects 11,459 of the 11,874 anomalous connections and misses 415. It also flags 256 of the 13,321 normal connections as anomalous (false alarms). On the test set only F1 is computed.
+On the test set, the model detects 11,286 of the 11,723 anomalous connections and misses 437. It also flags 275 of the 13,472 normal connections as anomalous (false alarms). The results are very close to those on the validation set, so the model generalizes well to unseen data.
 
 ## How it works
 
@@ -28,7 +28,7 @@ On the validation set, the model detects 11,459 of the 11,874 anomalous connecti
    - categorical attributes (protocol, service, flag...): One-Hot encoding
    - the transformer is fitted on the training set only, to avoid data leakage
 4. **Training** of a [`LogisticRegression`](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html) model (`solver="newton-cg"`, 1,000 iterations).
-5. **Evaluation** with [scikit-learn metrics](https://scikit-learn.org/stable/modules/model_evaluation.html): confusion matrix, precision, recall, F1, and ROC and Precision-Recall curves on the validation set. Finally, the model is checked on the test set.
+5. **Evaluation** with [scikit-learn metrics](https://scikit-learn.org/stable/modules/model_evaluation.html): confusion matrix, precision, recall, F1, and ROC and Precision-Recall curves on the validation set. Finally, precision, recall and F1 are computed on the test set.
 
 ## Dataset
 
