@@ -19,6 +19,8 @@ The metrics use `anomaly` as the positive class, so they measure how well the mo
 
 On the test set, the model detects 11,286 of the 11,723 anomalous connections and misses 437. It also flags 275 of the 13,472 normal connections as anomalous (false alarms). The results are very close to those on the validation set, so the model generalizes well to unseen data.
 
+![Confusion matrix on the test set](images/confusion_matrix_test.png)
+
 ## How it works
 
 1. **Data loading.** `KDDTrain+.arff` is read with `liac-arff` and converted into a pandas DataFrame.
