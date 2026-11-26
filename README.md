@@ -1,66 +1,51 @@
-# Detección de tráfico de red sospechoso con Regresión Logística
+# Detección de intrusiones en red
 
-Clasificador binario (`normal` / `anomaly`) entrenado sobre el dataset **NSL-KDD** para identificar conexiones de red potencialmente maliciosas.
-
-El notebook [`05_evals.ipynb`](05_evals.ipynb) recoge el flujo completo:
-
-1. Carga del dataset en formato ARFF.
-2. División en entrenamiento / validación / test (60 / 20 / 20).
-3. Preparación de datos con transformadores propios de scikit-learn, ajustados solo con el conjunto de entrenamiento para evitar fuga de datos:
-   - Atributos numéricos: imputación por mediana + `RobustScaler`.
-   - Atributos categóricos: One-Hot Encoding.
-4. Entrenamiento de un modelo `LogisticRegression` (`solver="newton-cg"`).
-5. Evaluación: matriz de confusión, precisión, recall, F1, curvas ROC y Precision-Recall.
+Clasificador para la detección de intrusiones en red (IDS): distingue conexiones normales de conexiones anómalas con regresión logística, hecho con [scikit-learn](https://scikit-learn.org/stable/api/index.html) sobre el dataset NSL-KDD.
 
 ## Resultados
 
-Clase positiva: `anomaly`.
+El modelo se entrena con 75.583 conexiones.
 
-| Conjunto   | Precisión | Recall | F1     |
-|------------|-----------|--------|--------|
-| Validación | 0.978     | 0.965  | 0.972  |
-| Test       | –         | –      | 0.969  |
+| Notebook | Conjunto | Conexiones | Precisión | Recall | F1 |
+|---|---|---|---|---|---|
+| [05_evals.ipynb](05_evals.ipynb) | Validación | 25.195 | 97,8 % | 96,5 % | 97,2 % |
+| [05_evals.ipynb](05_evals.ipynb) | Test | 25.195 | – | – | 96,9 % |
+
+Las métricas toman `anomaly` como clase positiva, es decir, miden lo bien que el modelo detecta las intrusiones:
+
+- **Precisión:** de las conexiones que el modelo marca como anómalas, qué porcentaje lo es de verdad. Si es baja, hay muchas falsas alarmas.
+- **Recall:** de las conexiones anómalas reales, qué porcentaje detecta el modelo. Si es bajo, se escapan ataques.
+- **F1:** media armónica de precisión y recall. Resume las dos en un solo número.
+
+En validación, el modelo detecta 11.459 de las 11.874 conexiones anómalas y se le escapan 415. Además, marca como anómalas 256 de las 13.321 conexiones normales (falsas alarmas). En test solo se calcula el F1.
+
+## Cómo funciona
+
+1. **Carga de datos.** Se lee `KDDTrain+.arff` con `liac-arff` y se convierte en un DataFrame de pandas.
+2. **División del dataset** en entrenamiento, validación y test (60 / 20 / 20).
+3. **Preparación de los datos**, con transformadores propios (`DataFramePreparer` y `CustomOneHotEncoder`):
+   - atributos numéricos: rellenar valores nulos con la mediana y escalar con `RobustScaler`
+   - atributos categóricos (protocolo, servicio, flag...): codificación One-Hot
+   - el transformador se ajusta solo con el conjunto de entrenamiento, para evitar fuga de datos
+4. **Entrenamiento** de un modelo [`LogisticRegression`](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html) (`solver="newton-cg"`, 1.000 iteraciones).
+5. **Evaluación** con [métricas de scikit-learn](https://scikit-learn.org/stable/modules/model_evaluation.html): matriz de confusión, precisión, recall, F1 y curvas ROC y Precision-Recall sobre el conjunto de validación. Al final se comprueba el modelo con el conjunto de test.
 
 ## Dataset
 
-**NSL-KDD** es una versión revisada del dataset KDD Cup 99 que corrige algunos de sus problemas, como los registros duplicados. Es un benchmark habitual para comparar métodos de detección de intrusiones en red.
+Los datos no se incluyen en el repositorio por su tamaño (unos 70 MB). Se pueden descargar de la web del Canadian Institute for Cybersecurity (UNB): [NSL-KDD](https://iscxdownloads.cs.unb.ca/iscxdownloads/NSL-KDD/#NSL-KDD).
 
-El dataset no se incluye en el repositorio. Puedes descargarlo aquí:
-
-- Descarga directa de los ficheros: https://iscxdownloads.cs.unb.ca/iscxdownloads/NSL-KDD/#NSL-KDD
-- Página oficial del Canadian Institute for Cybersecurity (UNB): https://www.unb.ca/cic/datasets/nsl.html
-
-El notebook solo usa **`KDDTrain+.arff`**, el conjunto de entrenamiento completo con etiquetas binarias en formato ARFF. Otros ficheros de la descarga:
-
-| Fichero                    | Contenido                                                              |
-|----------------------------|------------------------------------------------------------------------|
-| `KDDTrain+.arff`           | Train completo, etiquetas binarias (ARFF) — **el que se usa aquí**     |
-| `KDDTrain+.txt`            | Train completo con tipo de ataque y nivel de dificultad (CSV)          |
-| `KDDTrain+_20Percent.arff` | Subconjunto del 20 % de `KDDTrain+.arff`                               |
-| `KDDTest+.arff`            | Test oficial completo, etiquetas binarias (ARFF)                       |
-| `KDDTest+.txt`             | Test oficial con tipo de ataque y nivel de dificultad (CSV)            |
-| `KDDTest-21.arff`          | Subconjunto de `KDDTest+` sin los registros de dificultad 21/21        |
-
-Coloca los ficheros en una carpeta `NSL-KDD/` junto al notebook:
+Solo hace falta `KDDTrain+.arff`. Hay que guardarlo así:
 
 ```
-.
-├── 05_evals.ipynb
-└── NSL-KDD/
-    └── KDDTrain+.arff
+NSL-KDD/
+└── KDDTrain+.arff
 ```
 
-## Instalación
+## Cómo ejecutarlo
+
+Requiere Python 3.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
-jupyter notebook 05_evals.ipynb
+jupyter notebook
 ```
-
-Probado con Python 3.13.
-
-## Referencias
-
-M. Tavallaee, E. Bagheri, W. Lu y A. Ghorbani, *"A Detailed Analysis of the KDD CUP 99 Data Set"*, Second IEEE Symposium on Computational Intelligence for Security and Defense Applications (CISDA), 2009.
